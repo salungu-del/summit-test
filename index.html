@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07182D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DAT Health">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>DAT Health Challenge</title>
+<style>
+:root,[data-theme=light]{--blue:#0A60FF;--cy:#02C8FF;--mg:#FF007F;--or:#FF9000;--ok:#00A85A;--bg:#E9EEF6;--card:rgba(255,255,255,.58);--glass:rgba(255,255,255,.7);--edge:rgba(255,255,255,.85);--txt:#07182D;--mut:#525E6C;--line:#DDE6F3;--inp:rgba(255,255,255,.7);--tint:#E3EDFF;--onb:#fff;--sh:0 10px 30px rgba(7,24,45,.10),inset 0 1px 0 rgba(255,255,255,.9);--nav:rgba(255,255,255,.72);--grad:linear-gradient(90deg,#0A60FF,#02C8FF);--fun:#FFF3E0}
+[data-theme=dark]{--grad:linear-gradient(90deg,#4FDCFF,#CDF4FF);--blue:#02C8FF;--ok:#00D26A;--bg:#061426;--card:rgba(20,52,96,.45);--glass:rgba(10,28,52,.6);--edge:rgba(255,255,255,.14);--txt:#fff;--mut:#DCE5F0;--line:#16304f;--inp:rgba(255,255,255,.07);--tint:rgba(2,200,255,.14);--onb:#07182D;--sh:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);--nav:rgba(6,20,38,.65);--fun:#2c2a3f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"CiscoSansTT","Cisco Sans","Helvetica Neue",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:104px;min-height:100vh;overflow-x:hidden}
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.blobs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
+.blobs i:nth-child(1){width:60vmax;height:60vmax;background:#02C8FF;left:-20vmax;top:10vh}
+.blobs i:nth-child(2){width:50vmax;height:50vmax;background:#0A60FF;right:-18vmax;top:35vh;animation-duration:28s;animation-delay:-8s}
+.blobs i:nth-child(3){width:42vmax;height:42vmax;background:#FF007F;left:10vw;bottom:-18vmax;opacity:.35;animation-duration:32s;animation-delay:-14s}
+.blobs i:nth-child(4){width:34vmax;height:34vmax;background:#FF9000;right:5vw;bottom:5vh;opacity:.3;animation-duration:26s;animation-delay:-4s}
+[data-theme=dark] .blobs i{opacity:.4}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,-6vmax) scale(1.15)}100%{transform:translate(-6vmax,8vmax) scale(.95)}}
+header{background:#07182D;color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 66px;position:relative;overflow:hidden}
+header:before{content:"";position:absolute;inset:0;animation:flow 14s ease-in-out infinite alternate;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='220' fill='none' stroke-linecap='round'%3E%3Cg stroke-width='3'%3E%3Cpath d='M-20 210C150 210 260 150 360 90S560 10 640 10' stroke='%230A60FF' opacity='.55'/%3E%3Cpath d='M-20 235C170 235 290 170 390 108S580 32 640 32' stroke='%2302C8FF' opacity='.45'/%3E%3Cpath d='M-20 260C190 260 320 190 420 126S600 54 640 54' stroke='%23FF9000' opacity='.4'/%3E%3Cpath d='M-20 285C210 285 350 210 450 144S620 76 640 76' stroke='%23FF007F' opacity='.35'/%3E%3C/g%3E%3C/svg%3E") right bottom/auto 100% no-repeat}
+@keyframes flow{to{background-position:calc(100% + 40px) 100%}}
+header>*{position:relative}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-conic-gradient(#fff 0 25%,#07182D 0 50%) 0 0/10px 10px;opacity:.9}
+.hb{display:flex;align-items:center;gap:10px}.hb svg{flex:none}.hb .lbl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#B4B9C0;flex:none}.hb .sp{flex:1}.hb img{height:24px}
+#theme{width:auto;padding:6px 10px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:15px;border-radius:10px;margin-left:4px}
+header h1{margin:14px 0 2px;font-size:32px;font-weight:400;letter-spacing:-.025em;line-height:1.05}
+header h1 em,.acc{font-style:normal;background:linear-gradient(90deg,#0A60FF,#02C8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1 em{background:linear-gradient(90deg,#4d8bff,#02C8FF);-webkit-background-clip:text;background-clip:text}
+#sync{display:block;margin-top:6px;font-size:12px;color:#B4B9C0;letter-spacing:.04em;min-height:14px}
+.wrap{max-width:560px;margin:-40px auto 0;padding:0 14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--sh);border:1px solid var(--edge);border-top:4px solid var(--c,var(--blue));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.tab>.card:nth-child(2){animation-delay:.06s}.tab>.card:nth-child(3){animation-delay:.12s}.tab>.card:nth-child(4){animation-delay:.18s}.tab>.card:nth-child(n+5){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.tab>.card:nth-child(4n+1){--c:#0A60FF}.tab>.card:nth-child(4n+2){--c:#02C8FF}.tab>.card:nth-child(4n+3){--c:#FF007F}.tab>.card:nth-child(4n){--c:#FF9000}
+h2{margin:0 0 12px;font-size:14px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--c,var(--blue))}
+[data-theme=light] .tab>.card:nth-child(4n+2) h2{color:#0090c0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:inline-block;font-size:34px;font-weight:400;letter-spacing:-.03em;line-height:1.1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{display:block;font-size:14px;color:var(--mut);letter-spacing:.04em}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:visible;margin:14px 0 6px;position:relative}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0A60FF,#02C8FF,#FF007F);border-radius:6px;transition:width .6s;box-shadow:0 0 10px rgba(2,200,255,.6);position:relative;overflow:hidden}
+.bar i:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);transform:translateX(-100%);animation:shim 2.6s ease-in-out infinite}
+@keyframes shim{to{transform:translateX(100%)}}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;letter-spacing:.08em;text-transform:uppercase}
+input,select{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:17px;background:var(--inp);color:var(--txt)}
+input:focus,select:focus{outline:0;border-color:var(--blue)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{font-size:14px;transition:transform .25s cubic-bezier(.2,1.6,.4,1),box-shadow .2s,background .2s;border:1.5px solid var(--line);background:var(--inp);border-radius:12px;padding:10px 0;text-align:center;font-size:12px;cursor:pointer}
+.chip:active{transform:scale(.92)}.chip span{display:block;font-size:22px;transition:transform .3s cubic-bezier(.2,1.8,.4,1)}.chip.on span{transform:scale(1.25) translateY(-2px)}.chip.on{border-color:var(--blue);background:var(--tint);font-weight:600;box-shadow:0 0 0 3px var(--tint)}
+.mins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{transition:transform .25s cubic-bezier(.2,1.6,.4,1),background .2s,color .2s;font:inherit;font-size:16px;border:2px solid var(--blue);border-radius:30px;padding:13px;background:var(--blue);color:var(--onb);font-weight:600;letter-spacing:.06em;width:100%;cursor:pointer}
+button.m{background:transparent;color:var(--blue);font-size:17px;border-radius:14px}button.m:active,button:active{background:var(--blue);color:var(--onb);transform:scale(.94)}
+button.sec{background:transparent;color:var(--blue)}
+.preview{background:var(--tint);border-radius:12px;padding:12px;text-align:center;font-size:15px;margin-top:12px}
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}.li .ic{font-size:22px;width:36px;text-align:center}.li .t{flex:1;font-size:17px}.li .t small{display:block;color:var(--mut);font-size:14px}
+.li b{color:var(--blue);font-weight:600}.del{background:none;border:0;color:var(--mg);width:auto;padding:4px 8px;font-size:16px}
+.cheer{background:var(--tint);color:var(--blue);width:auto;padding:6px 12px;font-size:13px;border-color:transparent}.cheer.on{background:var(--blue);color:var(--onb)}
+.rank{width:28px;font-weight:700;color:var(--mut)}
+.week{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:8px}
+.week div{flex:1;text-align:center;font-size:12px;color:var(--mut)}.week i{display:block;background:linear-gradient(#02C8FF,#0A60FF);border-radius:6px 6px 0 0;min-height:3px;margin-bottom:4px}
+.res{font-size:32px;font-weight:400;letter-spacing:-.03em;text-align:center;margin:10px 0 0;color:var(--blue)}.res small{display:block;font-size:14px;color:var(--mut);font-weight:400;letter-spacing:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(400px,calc(100% - 28px));display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:30px;background:var(--nav);border:1px solid var(--edge);box-shadow:0 12px 32px rgba(7,24,45,.25),inset 0 1px 0 rgba(255,255,255,.5);-webkit-backdrop-filter:blur(28px) saturate(200%);backdrop-filter:blur(28px) saturate(200%);z-index:5}
+nav .sl{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:25px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(10,96,255,.25),inset 0 1px 0 #fff;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+[data-theme=dark] nav .sl{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));border-color:rgba(255,255,255,.3);box-shadow:0 4px 14px rgba(2,200,255,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+nav a{position:relative;z-index:1;text-align:center;padding:8px 0;font-size:12.5px;letter-spacing:.04em;color:var(--mut);cursor:pointer;transition:color .3s}nav a span{display:block;font-size:20px;line-height:1.2;transition:transform .35s cubic-bezier(.2,1.8,.4,1)}nav a.on{color:var(--blue);font-weight:600}nav a.on span{transform:scale(1.15)}
+.tab{display:none}.tab.on{display:block}
+.empty{color:var(--mut);text-align:center;padding:14px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:rgba(7,24,45,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);color:#fff;border:1px solid rgba(255,255,255,.25);padding:11px 20px;border-radius:22px;font-size:14px;opacity:0;transition:.45s cubic-bezier(.2,1.4,.4,1);pointer-events:none;z-index:9;max-width:90%;text-align:center}
+.toast.s{opacity:1;transform:translateX(-50%)}
+.fun{background:var(--fun);color:var(--txt);text-align:center;--c:#FF9000!important}
+.fun .big{font-size:44px;line-height:1}.fun p{margin:8px 0 0;font-size:14px}.fun small{color:var(--mut);display:block;margin-top:6px;font-size:13.5px}
+.pop{animation:pop .5s}@keyframes pop{0%{transform:scale(.9);opacity:.3}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.bd{font-size:12px;color:var(--mut)}.bd span{display:block;font-size:28px}.bd.off span{filter:grayscale(1);opacity:.3}
+.daily{display:flex;gap:12px;align-items:center}.daily .ic{font-size:30px}.daily .t{flex:1;font-size:14px}.daily small{display:block;color:var(--mut)}
+.pill{background:var(--tint);color:var(--blue);border-radius:20px;padding:5px 12px;font-size:14px;font-weight:600;letter-spacing:.04em}.pill.ok{background:var(--ok);color:#fff}
+.led{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--or);box-shadow:0 0 8px var(--or);margin-right:6px;animation:blink 1.3s steps(1) infinite}.pill.ok .led{background:#fff;box-shadow:none;animation:none}
+@keyframes blink{50%{opacity:.25}}
+.tip{font-size:16px;line-height:1.5}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-bottom:6px}.sum b{display:block;font-size:22px;font-weight:400}.sum span{font-size:12px;color:var(--mut)}
+#cv{position:fixed;inset:0;pointer-events:none;z-index:20}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tiles .card{margin:0;padding:14px 10px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tiles .dly{--c:#FF007F}.tiles .card h2{margin-bottom:8px}
+.tiles .fun .big{font-size:52px}.tiles .fun p{font-size:15px}
+.daily{flex-direction:column;gap:8px;text-align:center}.daily .ic{font-size:44px}.daily .t{font-size:16px;font-weight:600;flex:none}.daily small{font-size:13px;font-weight:400}
+::placeholder{color:var(--mut);opacity:.65}
+[data-theme=dark] .tab>.card:nth-child(4n+1) h2{color:#7FB0FF}[data-theme=dark] .tab>.card:nth-child(4n+3) h2,[data-theme=dark] .dly h2{color:#FF6FB5}[data-theme=dark] .tab>.card:nth-child(4n) h2{color:#FFB347}
+[data-theme=dark] .res,[data-theme=dark] .li b{color:#5FD8FF}
+.ecg{display:flex;align-items:center;gap:4px;margin-left:12px}
+.comet{stroke-dasharray:26 100;filter:drop-shadow(0 0 4px #02C8FF) drop-shadow(0 0 8px #0A60FF);animation:cm 1.9s linear infinite}
+@keyframes cm{from{stroke-dashoffset:26}to{stroke-dashoffset:-100}}
+.dot{filter:drop-shadow(0 0 5px #02C8FF)}
+.hrt{font-style:normal;font-size:17px;line-height:1;display:inline-block;filter:drop-shadow(0 0 6px #FF007F);animation:beat 1.9s ease-in-out infinite;transform-origin:center}
+@keyframes beat{0%,50%,100%{transform:scale(1)}56%{transform:scale(1.4)}63%{transform:scale(1)}70%{transform:scale(1.25)}78%{transform:scale(1)}}
+.gp{font-size:16px;line-height:1.5;margin:0 0 10px}.gf{background:var(--tint);border-radius:12px;padding:12px;text-align:center;font-size:16px;margin-bottom:6px}
+.gs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.gs:last-child{border:0}
+.gs i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#07182D;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
+.gs b,.gq b{display:block;font-size:16px}.gs span,.gq span{display:block;color:var(--mut);font-size:15px;line-height:1.4;margin-top:2px}
+.gq{padding:10px 0;border-bottom:1px solid var(--line)}.gq:last-child{border:0}
+.dayn{font-size:44px;font-weight:400;letter-spacing:-.03em;text-align:center;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.dayn small{display:block;font-size:15px;color:var(--mut);-webkit-text-fill-color:var(--mut);letter-spacing:0}
+@keyframes bump{40%{transform:scale(1.18)}}.bump{animation:bump .5s cubic-bezier(.2,1.6,.4,1)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="blobs"><i></i><i></i><i></i><i></i></div><canvas id="cv"></canvas>
+<header><div class="hb"><span class="lbl">DAT Team</span><span class="ecg"><svg viewBox="0 0 100 32" width="92" height="30" fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="ep" pathLength="100" d="M0 17h18l4-5 4 5h4l4-13 6 26 5-13h8l4-6 4 6h31" stroke="#fff" stroke-opacity=".18" stroke-width="2"/><path class="comet" pathLength="100" d="M0 17h18l4-5 4 5h4l4-13 6 26 5-13h8l4-6 4 6h31" stroke="#02C8FF" stroke-width="2.6"/><circle r="3.2" fill="#fff" class="dot"><animateMotion dur="1.9s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#ep"/></animateMotion></circle></svg><i class="hrt">❤️</i></span><span class="sp"></span><img src="cisco_logo_white.png" alt="Cisco"><button id="theme" onclick="theme()">🌙</button></div><h1>Health <em>Challenge</em></h1><small id="sync"></small></header>
+<div class="wrap">
+
+<div class="tab on" id="t-log">
+ <div class="card"><div class="stats">
+  <div><b id="sPts">0</b><span>My points</span></div><div><b id="sStreak">0</b><span>Day streak 🔥</span></div><div><b id="sCal">0</b><span>kcal burned</span></div></div>
+  <div class="bar"><i id="gb"></i></div><small style="color:var(--mut);font-size:14px" id="gtxt"></small></div>
+
+ <div class="tiles"><div class="card fun" id="fun"></div>
+ <div class="card dly"><h2>🎯 Daily challenge</h2><div class="daily" id="daily"></div></div></div>
+
+ <div class="card"><h2>Log activity</h2>
+  <div class="two"><div><label>Your name</label><input id="name" placeholder="First Last" autocomplete="name"></div>
+  <div><label>Team (optional)</label><input id="team" list="teams" placeholder="e.g. EMEA"><datalist id="teams"></datalist></div></div>
+  <label>Activity</label><div class="chips" id="chips"></div>
+  <label>Minutes — tap to add (today is logged automatically)</label>
+  <div class="mins"><button class="m" onclick="add(15)">15</button><button class="m" onclick="add(30)">30</button><button class="m" onclick="add(45)">45</button><button class="m" onclick="add(60)">60</button></div>
+  <div class="preview" id="prev"></div></div>
+
+ <div class="card"><h2>🏅 My badges</h2><div class="badges" id="badges"></div></div>
+ <div class="card"><h2>My week</h2><div class="sum" id="sum"></div><div class="week" id="week"></div></div>
+ <div class="card"><h2>💡 Wellness tip of the week</h2><div class="tip" id="tip"></div></div>
+ <div class="card"><h2>My recent activity</h2><div id="mine"></div></div>
+</div>
+
+<div class="tab" id="t-board">
+ <div class="card"><h2>🏆 Leaderboard</h2><div id="lb"></div></div>
+ <div class="card"><h2>👥 Team vs team</h2><div id="tb"></div></div>
+ <div class="card"><h2>🎖️ Weekly awards <small style="font-weight:400;color:var(--mut)">(last 7 days)</small></h2><div id="aw"></div></div>
+ <div class="card"><h2>📣 Activity feed</h2><div id="feed"></div></div>
+ <div class="card"><h2>Team totals</h2><div class="stats"><div><b id="tPts">0</b><span>Points</span></div><div><b id="tMin">0</b><span>Minutes</span></div><div><b id="tPeople">0</b><span>People</span></div></div></div>
+</div>
+
+<div class="tab" id="t-tools">
+ <div class="card"><h2>🔥 Calorie calculator</h2>
+  <div class="two"><div><label>Weight (kg)</label><input type="number" id="cw" inputmode="decimal" oninput="calc()"></div><div><label>Minutes</label><input type="number" id="cm" inputmode="numeric" value="30" oninput="calc()"></div></div>
+  <label>Activity</label><select id="ca" onchange="calc()"></select>
+  <div class="res" id="cr">–<small>kcal burned (MET method)</small></div></div>
+ <div class="card"><h2>👟 Steps → points</h2>
+  <label>Steps today (from phone or watch)</label><input type="number" id="st" inputmode="numeric" oninput="stp()">
+  <div class="res" id="sr">–<small>≈ minutes of walking (100 steps/min)</small></div>
+  <button style="margin-top:12px" onclick="addSteps()">Log as Walk</button></div>
+ <div class="card"><h2>⚖️ BMI</h2>
+  <div class="two"><div><label>Height (cm)</label><input type="number" id="bh" inputmode="decimal" oninput="bmi()"></div><div><label>Weight (kg)</label><input type="number" id="bw" inputmode="decimal" oninput="bmi()"></div></div>
+  <div class="res" id="br">–<small id="bl"></small></div></div>
+ <div class="card"><h2>❤️ Heart-rate zones</h2>
+  <label>Age</label><input type="number" id="ha" inputmode="numeric" oninput="hr()">
+  <div id="hz" class="empty">Enter your age</div></div>
+ <div class="card"><h2>🥤 Daily water target</h2>
+  <label>Weight (kg)</label><input type="number" id="ww" inputmode="decimal" oninput="wt()">
+  <div class="res" id="wr">–<small>litres/day</small></div></div>
+ <div class="card"><h2>🎁 Team goal &amp; reward</h2>
+  <div class="two"><div><label>Goal (points)</label><input type="number" id="goal" inputmode="numeric" onchange="setGoal()"></div><div><label>Reward text</label><input id="reward" placeholder="e.g. Team lunch" onchange="setGoal()"></div></div><div class="two"><div><label>Start date</label><input type="date" id="sdate" onchange="setGoal()"></div><div><label>Length (days)</label><input type="number" id="slen" inputmode="numeric" onchange="setGoal()"></div></div></div>
+ <div class="card"><h2>☁️ Shared sync (SharePoint)</h2>
+  <label>Write flow URL</label><input id="cw1" placeholder="https://prod-…logic.azure.com/…" oninput="cfgSave()">
+  <label>Read flow URL</label><input id="cr1" placeholder="https://prod-…logic.azure.com/…" oninput="cfgSave()">
+  <div class="two" style="margin-top:10px"><button class="sec" onclick="syncNow()">Sync now</button><button class="sec" onclick="copySetup()">Copy team setup link</button></div>
+  <p class="empty" id="syncst"></p></div>
+ <div class="card"><h2>Share &amp; backup</h2><div class="two"><button class="sec" onclick="exp()">Export</button><button class="sec" onclick="f.click()">Import</button></div>
+  <button class="sec" style="margin-top:10px" onclick="copyLB()">📋 Copy leaderboard for Webex</button>
+  <input type="file" id="f" accept=".json" hidden onchange="imp(this.files[0])">
+  <p class="empty">Data is stored on this device. Export/Import merges teammates' files until the shared version is live.</p></div>
+</div>
+<div class="tab" id="t-guide">
+ <div class="card"><h2>📅 The challenge</h2><div id="gdays"></div></div>
+ <div class="card"><h2>⭐ What are points?</h2>
+  <p class="gp">Points measure effort, not just time. Every minute you are active earns points, and tougher activities earn more.</p>
+  <div class="gf"><b>Points = minutes × activity level</b></div><div id="gtab"></div></div>
+ <div class="card"><h2>🚀 How to earn points</h2>
+  <div class="gs"><i>1</i><div><b>Pick your activity</b><span>Tap the icon that matches what you did.</span></div></div>
+  <div class="gs"><i>2</i><div><b>Tap the minutes</b><span>15, 30, 45 or 60. Log more than once for longer sessions. Today's date is added for you.</span></div></div>
+  <div class="gs"><i>3</i><div><b>Steps count too</b><span>Tools → Steps: 100 steps = 1 minute of walking.</span></div></div>
+  <div class="gs"><i>4</i><div><b>Complete the daily challenge</b><span>A new one every day. Finish it for bonus points, awarded automatically.</span></div></div></div>
+ <div class="card"><h2>🏅 Streaks, badges &amp; awards</h2>
+  <div class="gs"><i>🔥</i><div><b>Streak</b><span>Count of days in a row with at least one activity.</span></div></div>
+  <div class="gs"><i>🏅</i><div><b>Badges</b><span>Unlock them as you go. They are for fun and bragging rights, with no extra points.</span></div></div>
+  <div class="gs"><i>🎖️</i><div><b>Weekly awards</b><span>Most improved, most consistent and early bird, based on the last 7 days.</span></div></div>
+  <div class="gs"><i>👏</i><div><b>Cheers</b><span>Give a colleague a clap on the Board. Cheers don't change points.</span></div></div></div>
+ <div class="card"><h2>🏆 Winning</h2><div class="gp" id="gwin"></div></div>
+ <div class="card"><h2>❓ Quick answers</h2>
+  <div class="gq"><b>Logged by mistake?</b><span>Tap ✕ next to the entry under "My recent activity".</span></div>
+  <div class="gq"><b>Forgot yesterday?</b><span>Entries are always dated today, so log it on the day.</span></div>
+  <div class="gq"><b>Where do calories come from?</b><span>An estimate from the activity type, your weight (set in Tools) and minutes. It is not a medical figure.</span></div>
+  <div class="gq"><b>Who sees my data?</b><span>Your name, team and activities appear on the leaderboard for the team.</span></div>
+  <div class="gq"><b>No signal?</b><span>Keep logging. Entries are saved on your phone and sync when you are back online.</span></div></div>
+</div>
+</div>
+
+<nav><div class="sl" id="sl"></div><a class="on" onclick="go('log',this)"><span style="line-height:0;padding:3px 0 3px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>Log</a><a onclick="go('board',this)"><span>🏆</span>Board</a><a onclick="go('tools',this)"><span>🧰</span>Tools</a><a onclick="go('guide',this)"><span>📖</span>Guide</a></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const A={Walk:{i:'🚶',m:3.5,x:1},Run:{i:'🏃',m:9.8,x:2},Cycle:{i:'🚴',m:7.5,x:1.5},Swim:{i:'🏊',m:6,x:1.5},
+Gym:{i:'🏋️',m:5,x:1.5},HIIT:{i:'⚡',m:8,x:2},Yoga:{i:'🧘',m:2.5,x:1},Other:{i:'✨',m:4,x:1}};
+const $=i=>document.getElementById(i);
+let D=JSON.parse(localStorage.dat_health||'{}');
+if(Array.isArray(D))D={entries:D};
+D.entries=D.entries||[];D.bonuses=D.bonuses||[];D.cheers=D.cheers||{};D.deleted=D.deleted||[];D.start=D.start||'';D.days=D.days||14;D.goal=D.goal||5000;D.reward=D.reward||'';
+let sel=localStorage.dat_act||'Walk',P=JSON.parse(localStorage.dat_prof||'{"w":75}');
+const DAY=864e5;
+const pts=e=>Math.round(e.min*A[e.type].x);
+const kcal=(e,w)=>Math.round(A[e.type].m*(w||P.w||75)*e.min/60);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+const me=()=>$('name').value.trim();
+const hourOf=e=>e.ts?new Date(e.ts).getHours():12;
+const inLast=(e,from,to)=>{const a=dstr(new Date(Date.now()-from*DAY)),b=dstr(new Date(Date.now()-to*DAY));return e.date<=a&&e.date>b};
+const bonusOf=n=>D.bonuses.filter(b=>b.name===n).reduce((s,b)=>s+b.pts,0);
+const ptsOf=n=>D.entries.filter(e=>e.name===n).reduce((s,e)=>s+pts(e),0)+bonusOf(n);
+const totalPts=()=>D.entries.reduce((s,e)=>s+pts(e),0)+D.bonuses.reduce((s,b)=>s+b.pts,0);
+function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.className='toast s';setTimeout(()=>e.className='toast',ms)}
+function go(t,a){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));$('t-'+t).classList.add('on');
+document.querySelectorAll('nav a').forEach(x=>x.classList.remove('on'));a.classList.add('on');$('sl').style.transform=`translateX(${[...a.parentNode.querySelectorAll('a')].indexOf(a)*100}%)`;scrollTo(0,0)}
+function setTheme(d){document.documentElement.dataset.theme=d;localStorage.dat_theme=d;$('theme').textContent=d==='dark'?'☀️':'🌙'}
+function theme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
+function num(id,v){const e=$(id),o=+e.dataset.v||0;if(o===v){e.textContent=v;return}e.dataset.v=v;const t0=performance.now();
+(function f(t){const k=Math.min(1,(t-t0)/700),x=1-Math.pow(1-k,3);e.textContent=Math.round(o+(v-o)*x);if(k<1)requestAnimationFrame(f);else{e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}})(t0)}
+// confetti
+function confetti(){const c=$('cv'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+const cols=['#02C8FF','#0A60FF','#FF9000','#FF007F','#00A85A'];
+const ps=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*14,vy:-Math.random()*16-4,s:4+Math.random()*6,c:cols[Math.random()*5|0],r:Math.random()*6}));
+let f=0;(function t(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+if(++f<110)requestAnimationFrame(t);else x.clearRect(0,0,c.width,c.height)})()}
+// chips
+function chips(){$('chips').innerHTML=Object.entries(A).map(([k,v])=>`<div class="chip ${k===sel?'on':''}" onclick="sel='${k}';localStorage.dat_act=sel;chips();prev()"><span>${v.i}</span>${k}</div>`).join('')}
+function prev(){$('prev').innerHTML=`Every 30 min of ${sel} ≈ <b>${Math.round(30*A[sel].x)} pts</b> · <b>${Math.round(A[sel].m*(P.w||75)*.5)} kcal</b>`}
+// fun
+const F=[['🍩','doughnut',250],['🍕','slice of pizza',285],['🍫','chocolate bar',230],['🍟','portion of fries',365],['🍔','burger',540],['🍺','pint of beer',215],['🍪','cookie',80],['🥐','croissant',230],['🍦','ice cream',200],['🍷','glass of wine',125]];
+let fi=0;
+function funHTML(k,fresh){if(!k)return `<div class="big">🍩</div><p><b>Log your first workout</b> and see which treat you've earned.</p>`;
+const f=F[fi%F.length],n=k/f[2],t=n>=1?(n%1<.05?n.toFixed(0):n.toFixed(1)):'1/'+Math.round(1/n);
+return `<div class="big">${f[0]}</div><p>${fresh?'You just burned':'So far you burned'} <b>${k} kcal</b> — that's <b>${t} ${f[1]}${n>1.05?'s':''}</b></p><small>${n<1?`Only ${Math.round(f[2]-k)} kcal short of a whole ${f[1]}. Tempting? 😏`:`Guilt-free ${f[1]} unlocked. You earned it!`}</small>`}
+function showFun(k,fresh){fi=Math.floor(Math.random()*F.length);const e=$('fun');e.innerHTML=funHTML(k,fresh);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+// daily challenge
+const CH=[
+{i:'⏱️',t:'Log 20+ minutes today',b:10,ok:l=>l.reduce((s,e)=>s+e.min,0)>=20},
+{i:'🧘',t:'Try Yoga today',b:15,ok:l=>l.some(e=>e.type==='Yoga')},
+{i:'🌅',t:'Early bird: log before 10am',b:15,ok:l=>l.some(e=>hourOf(e)<10)},
+{i:'🔀',t:'Mix it up: 2 different activities',b:15,ok:l=>new Set(l.map(e=>e.type)).size>=2},
+{i:'💪',t:'Hit 45 minutes today',b:15,ok:l=>l.reduce((s,e)=>s+e.min,0)>=45},
+{i:'👟',t:'Go for a Walk or a Run',b:10,ok:l=>l.some(e=>e.type==='Walk'||e.type==='Run')},
+{i:'🏊',t:'Try Swim, Cycle or Gym',b:15,ok:l=>l.some(e=>['Swim','Cycle','Gym'].includes(e.type))}];
+const chToday=()=>CH[Math.floor(Date.now()/DAY)%CH.length];
+const bid=()=>'ch-'+me()+'-'+today();
+const chDone=()=>D.bonuses.some(b=>b.id===bid());
+function checkChallenge(){const n=me(),c=chToday();if(!n||chDone())return false;
+if(c.ok(D.entries.filter(e=>e.name===n&&e.date===today()))){const b={id:bid(),name:n,team:$('team').value.trim(),date:today(),pts:c.b};D.bonuses.push(b);emit({kind:'Bonus',id:b.id,person:n,team:b.team,date:b.date,pts:b.pts,ts:Date.now()});return true}return false}
+// badges
+const mxStreak=l=>{const ds=[...new Set(l.map(e=>e.date))].sort();let b=0,c=0,p=null;ds.forEach(d=>{c=p&&(new Date(d)-new Date(p))===DAY?c+1:1;b=Math.max(b,c);p=d});return b};
+const BD=[
+['🌱','First workout',(l)=>l.length>=1],['🔥','3-day streak',l=>mxStreak(l)>=3],['⚡','7-day streak',l=>mxStreak(l)>=7],['🏆','14-day streak',l=>mxStreak(l)>=14],
+['⭐','500 points',(l,p)=>p>=500],['💎','1,000 points',(l,p)=>p>=1000],['🧭','Explorer (4 activities)',l=>new Set(l.map(e=>e.type)).size>=4],['🌅','Early bird',l=>l.some(e=>hourOf(e)<9&&e.ts)],
+['🏃','Marathon day (120+ min)',l=>{const m={};l.forEach(e=>m[e.date]=(m[e.date]||0)+e.min);return Object.values(m).some(v=>v>=120)}]];
+function badgeState(n){const l=D.entries.filter(e=>e.name===n),p=ptsOf(n);return BD.map(b=>b[2](l,p))}
+// tips
+const TIPS=['Drink a glass of water before every workout and after. Hydration is the easiest performance boost.','Stand up and move for 2 minutes every hour. It adds up faster than you think.','Take your next call as a walking call.','Sleep is training too. 7–8 hours helps recovery and mood.','Stairs over lift today: free cardio.','Stretch for 5 minutes after work to shake off desk stiffness.','A 10-minute walk after lunch helps focus and blood sugar.','Pack a healthy snack so you are not tempted by the vending machine.','Cheer on a colleague today. Social support is the #1 habit-sticker.','Consistency beats intensity. Three short sessions beat one heroic one.','Look away from your screen every 20 minutes, for 20 seconds.','Try something new this week. Novelty keeps motivation high.'];
+// core
+function save(){localStorage.dat_health=JSON.stringify(D);render()}
+function logEntry(type,min,extra){const name=me();if(!name){$('name').focus();toast('Enter your name first');return}
+localStorage.dat_name=name;localStorage.dat_team=$('team').value.trim();
+const beforeTot=totalPts(),beforeB=badgeState(name);
+const e=Object.assign({id:Date.now()+Math.random().toString(36).slice(2),name,team:$('team').value.trim(),date:today(),ts:Date.now(),type,min},extra||{});
+D.entries.push(e);emit({kind:'Entry',id:e.id,person:name,team:e.team,date:e.date,type:type,min:min,steps:e.steps||0,pts:pts(e),ts:e.ts});const gotCh=checkChallenge();save();
+let msg=`+${pts(e)} pts · nice work! 💪`,cf=false;
+if(gotCh){msg=`🎯 Challenge complete! +${chToday().b} bonus pts`;cf=true}
+const afterB=badgeState(name),nb=BD.filter((b,i)=>afterB[i]&&!beforeB[i]);
+if(nb.length){msg=`${nb[0][0]} Badge unlocked: ${nb[0][1]}!`;cf=true}
+const g=D.goal,m=[.25,.5,.75,1].filter(x=>beforeTot<g*x&&totalPts()>=g*x).pop();
+if(m){msg=`🎉 Team hit ${m*100}% of the goal!${m===1&&D.reward?' Reward: '+D.reward:''}`;cf=true}
+toast(msg,3200);if(cf)confetti();showFun(kcal(e),true)}
+function add(min){if(min)logEntry(sel,min)}
+function addSteps(){const s=+$('st').value;if(!s)return;logEntry('Walk',Math.max(1,Math.round(s/100)),{steps:s});$('st').value='';stp()}
+function del(id){D.entries=D.entries.filter(e=>e.id!==id);D.deleted.push(id);emit({kind:'Delete',id:'del-'+id,ref:id,person:me(),ts:Date.now()});save()}
+function cheer(id){const n=me();if(!n)return toast('Enter your name first');const a=D.cheers[id]=D.cheers[id]||[];const i=a.indexOf(n);i<0?a.push(n):a.splice(i,1);emit({kind:i<0?'Cheer':'Uncheer',id:'c-'+Date.now(),ref:id,person:n,ts:Date.now()});save()}
+function streak(l){const days=new Set(l.map(e=>e.date));let n=0,d=new Date();if(!days.has(dstr(d)))d.setDate(d.getDate()-1);while(days.has(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
+function agg(fn){const m={};D.entries.forEach(e=>{(m[e.name]=m[e.name]||[]).push(e)});return m}
+function render(){const n=me(),mine=D.entries.filter(e=>e.name===n),total=totalPts();
+num('sPts',n?ptsOf(n):0);num('sStreak',streak(mine));num('sCal',mine.reduce((s,e)=>s+kcal(e),0));
+$('gb').style.width=Math.min(100,total/D.goal*100)+'%';$('gtxt').textContent=`Team goal: ${total.toLocaleString()} / ${D.goal.toLocaleString()} pts${D.reward?' · 🎁 '+esc(D.reward):''}`;
+// daily
+const c=chToday(),done=n&&chDone();
+$('daily').innerHTML=`<div class="ic">${c.i}</div><div class="t">${c.t}<small>+${c.b} bonus points</small></div><span class="pill ${done?'ok':''}"><i class="led"></i>${done?'Done':'Open'}</span>`;
+// badges
+const bs=badgeState(n);$('badges').innerHTML=BD.map((b,i)=>`<div class="bd ${bs[i]?'':'off'}"><span>${b[0]}</span>${b[1]}</div>`).join('');
+// week summary
+const w0=mine.filter(e=>inLast(e,0,7)),w1=mine.filter(e=>inLast(e,7,14)),wm=w0.reduce((s,e)=>s+e.min,0),pm=w1.reduce((s,e)=>s+e.min,0);
+$('sum').innerHTML=`<div><b>${wm}</b><span>minutes</span></div><div><b>${w0.reduce((s,e)=>s+pts(e),0)}</b><span>points</span></div><div><b>${new Set(w0.map(e=>e.date)).size}</b><span>active days</span></div><div><b>${wm>=pm?'▲':'▼'} ${Math.abs(wm-pm)}</b><span>min vs last wk</span></div>`;
+const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+const vals=days.map(d=>mine.filter(e=>e.date===dstr(d)).reduce((s,e)=>s+e.min,0)),mx=Math.max(30,...vals);
+$('week').innerHTML=days.map((d,i)=>`<div><i style="height:${vals[i]/mx*70}px"></i>${'SMTWTFS'[d.getDay()]}</div>`).join('');
+$('tip').textContent=TIPS[Math.floor(Date.now()/(7*DAY))%TIPS.length];
+$('mine').innerHTML=mine.length?[...mine].reverse().slice(0,8).map(e=>`<div class="li"><div class="ic">${A[e.type].i}</div><div class="t">${e.type} · ${e.min} min${e.steps?' ('+e.steps+' steps)':''}<small>${e.date} · ${kcal(e)} kcal</small></div><b>${pts(e)}</b><button class="del" onclick="del('${e.id}')">✕</button></div>`).join(''):'<div class="empty">Nothing logged yet — tap a minutes button above.</div>';
+// guide
+const ds=D.start?new Date(D.start+'T00:00:00'):null,dn=ds?Math.floor((new Date(today()+'T00:00:00')-ds)/DAY)+1:0;
+$('gdays').innerHTML=!ds?`<div class="dayn">${D.days} days<small>Dates will be announced by the organiser</small></div>`:
+dn<1?`<div class="dayn">Starts in ${1-dn} day${1-dn>1?'s':''}<small>${D.days}-day challenge from ${D.start}</small></div>`:
+dn>D.days?`<div class="dayn">Finished 🎉<small>Thanks for taking part!</small></div>`:
+`<div class="dayn">Day ${dn} of ${D.days}<small>${D.days-dn} day${D.days-dn===1?'':'s'} left · ends ${dstr(new Date(ds.getTime()+(D.days-1)*DAY))}</small></div><div class="bar"><i style="width:${dn/D.days*100}%"></i></div>`;
+$('gtab').innerHTML=Object.entries(A).map(([k,v])=>`<div class="li"><div class="ic">${v.i}</div><div class="t">${k}<small>30 min ≈ ${Math.round(30*v.x)} pts</small></div><b>×${v.x}</b></div>`).join('');
+$('gwin').innerHTML=`The person with the most points tops the <b>Leaderboard</b>. Teams compete on the <b>Team vs team</b> board. Everyone together works towards the team goal of <b>${D.goal.toLocaleString()} points</b>${D.reward?`, and the reward is <b>${esc(D.reward)}</b>`:''}. Consistency counts: small daily sessions add up fast.`;
+// board
+const names=[...new Set([...D.entries.map(e=>e.name),...D.bonuses.map(b=>b.name)])];
+const r=names.map(k=>[k,ptsOf(k)]).sort((a,b)=>b[1]-a[1]);
+$('lb').innerHTML=r.length?r.map(([k,v],i)=>`<div class="li"><div class="rank">${['🥇','🥈','🥉'][i]||i+1}</div><div class="t" style="${k===n?'font-weight:700':''}">${esc(k)}</div><b>${v}</b></div>`).join(''):'<div class="empty">No entries yet.</div>';
+const tm={};[...D.entries.map(e=>[e.team,pts(e),e.name]),...D.bonuses.map(b=>[b.team,b.pts,b.name])].forEach(([t,p,nm])=>{if(!t)return;tm[t]=tm[t]||{p:0,s:new Set()};tm[t].p+=p;tm[t].s.add(nm)});
+const tr=Object.entries(tm).sort((a,b)=>b[1].p-a[1].p);
+$('tb').innerHTML=tr.length?tr.map(([t,v],i)=>`<div class="li"><div class="rank">${['🥇','🥈','🥉'][i]||i+1}</div><div class="t">${esc(t)}<small>${v.s.size} people · ${Math.round(v.p/v.s.size)} pts avg</small></div><b>${v.p}</b></div>`).join(''):'<div class="empty">Add a team name when logging to see team standings.</div>';
+$('teams').innerHTML=Object.keys(tm).map(t=>`<option value="${esc(t)}">`).join('');
+// awards
+const per=names.map(k=>{const l=D.entries.filter(e=>e.name===k),a=l.filter(e=>inLast(e,0,7)),b=l.filter(e=>inLast(e,7,14));
+return{k,imp:a.reduce((s,e)=>s+pts(e),0)-b.reduce((s,e)=>s+pts(e),0),thisW:a.length,days:new Set(a.map(e=>e.date)).size,early:a.filter(e=>e.ts&&hourOf(e)<9).length}});
+const top=(f,min)=>{const x=[...per].sort((a,b)=>f(b)-f(a))[0];return x&&f(x)>min?x:null};
+const AW=[['📈','Most improved',top(x=>x.imp,0),x=>`+${x.imp} pts vs last week`],['📆','Most consistent',top(x=>x.days,0),x=>`${x.days} active days`],['🌅','Early bird',top(x=>x.early,0),x=>`${x.early} early sessions`]];
+$('aw').innerHTML=AW.map(([i,t,x,f])=>`<div class="li"><div class="ic">${i}</div><div class="t">${t}<small>${x?esc(x.k)+' · '+f(x):'Not awarded yet'}</small></div></div>`).join('');
+// feed
+$('feed').innerHTML=D.entries.length?[...D.entries].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,10).map(e=>{const ch=D.cheers[e.id]||[];
+return`<div class="li"><div class="ic">${A[e.type].i}</div><div class="t"><b style="color:var(--txt)">${esc(e.name)}</b> · ${e.type} ${e.min} min<small>${e.date}</small></div><button class="cheer ${ch.includes(n)?'on':''}" onclick="cheer('${e.id}')">👏 ${ch.length||''}</button></div>`}).join(''):'<div class="empty">No activity yet.</div>';
+num('tPts',total);num('tMin',D.entries.reduce((s,e)=>s+e.min,0));num('tPeople',names.length)}
+// tools
+function calc(){const w=+$('cw').value,m=+$('cm').value;if(w)P.w=w;localStorage.dat_prof=JSON.stringify(P);
+$('cr').firstChild.textContent=w&&m?Math.round(A[$('ca').value].m*w*m/60):'–';prev()}
+function stp(){const s=+$('st').value;$('sr').firstChild.textContent=s?Math.round(s/100)+' min':'–'}
+function bmi(){const h=+$('bh').value/100,w=+$('bw').value;if(!h||!w){$('br').firstChild.textContent='–';$('bl').textContent='';return}
+const b=w/h/h;$('br').firstChild.textContent=b.toFixed(1);$('bl').textContent=b<18.5?'Underweight':b<25?'Healthy range':b<30?'Overweight':'Obese'}
+function hr(){const a=+$('ha').value;if(!a)return;const x=220-a;
+$('hz').className='';$('hz').innerHTML=[['Warm-up',.5,.6],['Fat burn',.6,.7],['Cardio',.7,.8],['Peak',.8,.9]].map(([n,l,h])=>`<div class="li"><div class="t">${n}</div><b>${Math.round(x*l)}–${Math.round(x*h)} bpm</b></div>`).join('')}
+function wt(){const w=+$('ww').value;$('wr').firstChild.textContent=w?(w*.035).toFixed(1):'–'}
+function setGoal(){D.goal=+$('goal').value||5000;D.reward=$('reward').value.trim();D.start=$('sdate').value;D.days=+$('slen').value||14;save()}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='dat_health_'+(me()||'me')+'.json';a.click()}
+function imp(f){if(!f)return;f.text().then(t=>{let j=JSON.parse(t);if(Array.isArray(j))j={entries:j};
+const ids=new Set(D.entries.map(e=>e.id));(j.entries||[]).forEach(e=>{if(e.id&&!ids.has(e.id)&&A[e.type])D.entries.push(e)});
+const bi=new Set(D.bonuses.map(b=>b.id));(j.bonuses||[]).forEach(b=>{if(!bi.has(b.id))D.bonuses.push(b)});
+Object.entries(j.cheers||{}).forEach(([k,v])=>{D.cheers[k]=[...new Set([...(D.cheers[k]||[]),...v])]});save();toast('Imported')})}
+function copyLB(){const names=[...new Set(D.entries.map(e=>e.name))],r=names.map(k=>[k,ptsOf(k)]).sort((a,b)=>b[1]-a[1]);
+const txt=`🏆 DAT Health Challenge — ${totalPts()}/${D.goal} pts\n`+r.map(([k,v],i)=>`${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${k} — ${v}`).join('\n');
+navigator.clipboard.writeText(txt).then(()=>toast('Copied — paste into Webex'),()=>toast('Copy not available'))}
+// sync
+let cfg=JSON.parse(localStorage.dat_cfg||'{}'),OB=JSON.parse(localStorage.dat_outbox||'[]'),busy=false;
+function status(){const t=!cfg.w&&!cfg.r?'':OB.length?`⏳ ${OB.length} waiting to sync`:(cfg.err?'⚠️ Sync problem':'☁️ Synced '+(cfg.at||''));
+$('sync').textContent=t;$('syncst').textContent=t||'Not connected — data stays on this device.'}
+function emit(ev){if(!cfg.w)return;OB.push(ev);localStorage.dat_outbox=JSON.stringify(OB);flush()}
+async function flush(){if(busy||!cfg.w)return;busy=true;
+try{while(OB.length){const r=await fetch(cfg.w,{method:'POST',body:JSON.stringify(OB[0])});if(!r.ok)throw 0;OB.shift();localStorage.dat_outbox=JSON.stringify(OB)}cfg.err=0}catch(e){cfg.err=1}
+busy=false;status()}
+async function pull(){if(!cfg.r)return;
+try{const r=await fetch(cfg.r,{method:'POST',body:'{}'});if(!r.ok)throw 0;merge(await r.json());cfg.err=0;cfg.at=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){cfg.err=1}status()}
+function merge(rows){const ids=new Set(D.entries.map(e=>e.id)),bi=new Set(D.bonuses.map(b=>b.id)),del=new Set(D.deleted),ch=[];
+(Array.isArray(rows)?rows:[]).forEach(x=>{const k=x.Kind;
+if(k==='Delete')del.add(x.Ref);
+else if(k==='Entry'&&A[x.ActType]&&!ids.has(x.Title)){ids.add(x.Title);D.entries.push({id:x.Title,name:x.Person,team:x.Team||'',date:x.EntryDate,ts:+x.Ts,type:x.ActType,min:+x.Minutes,steps:+x.Steps||undefined})}
+else if(k==='Bonus'&&!bi.has(x.Title)){bi.add(x.Title);D.bonuses.push({id:x.Title,name:x.Person,team:x.Team||'',date:x.EntryDate,pts:+x.Pts})}
+else if(k==='Cheer'||k==='Uncheer')ch.push(x)});
+D.deleted=[...del];D.entries=D.entries.filter(e=>!del.has(e.id));
+const c={};const apply=(ref,p,on)=>{const a=c[ref]=c[ref]||new Set();on?a.add(p):a.delete(p)};
+ch.sort((a,b)=>a.Ts-b.Ts).forEach(x=>apply(x.Ref,x.Person,x.Kind==='Cheer'));
+OB.filter(x=>x.kind==='Cheer'||x.kind==='Uncheer').forEach(x=>apply(x.ref,x.person,x.kind==='Cheer'));
+D.cheers={};Object.entries(c).forEach(([k,v])=>{if(v.size)D.cheers[k]=[...v]});
+localStorage.dat_health=JSON.stringify(D);render()}
+function cfgSave(){cfg.w=$('cw1').value.trim();cfg.r=$('cr1').value.trim();localStorage.dat_cfg=JSON.stringify(cfg);
+if(cfg.w&&!cfg.up){cfg.up=1;localStorage.dat_cfg=JSON.stringify(cfg);const ids=new Set(OB.map(x=>x.id));
+D.entries.forEach(e=>{if(!ids.has(e.id))OB.push({kind:'Entry',id:e.id,person:e.name,team:e.team||'',date:e.date,type:e.type,min:e.min,steps:e.steps||0,pts:pts(e),ts:e.ts||0})});
+D.bonuses.forEach(b=>OB.push({kind:'Bonus',id:b.id,person:b.name,team:b.team||'',date:b.date,pts:b.pts,ts:0}));localStorage.dat_outbox=JSON.stringify(OB)}
+status()}
+async function syncNow(){await flush();await pull();toast(cfg.err?'Sync problem — check the URLs':'Synced')}
+function copySetup(){if(!cfg.w||!cfg.r)return toast('Enter both URLs first');
+const u=location.href.split('#')[0]+'#w='+encodeURIComponent(cfg.w)+'&r='+encodeURIComponent(cfg.r)+(D.start?'&s='+D.start+'&n='+D.days+'&g='+D.goal+'&rw='+encodeURIComponent(D.reward):'');
+navigator.clipboard.writeText(u).then(()=>toast('Link copied — share only inside Cisco'),()=>toast('Copy not available'))}
+if(location.hash.includes('w=')){const h=new URLSearchParams(location.hash.slice(1));cfg.w=h.get('w')||'';cfg.r=h.get('r')||'';if(h.get('s')){D.start=h.get('s');D.days=+h.get('n')||14;D.goal=+h.get('g')||D.goal;D.reward=h.get('rw')||D.reward;localStorage.dat_health=JSON.stringify(D)}localStorage.dat_cfg=JSON.stringify(cfg);history.replaceState(null,'',location.pathname)}
+// init
+setTheme(localStorage.dat_theme||'dark');
+$('ca').innerHTML=Object.keys(A).map(k=>`<option ${k===sel?'selected':''}>${k}</option>`).join('');
+$('name').value=localStorage.dat_name||'';$('team').value=localStorage.dat_team||'';
+$('name').oninput=()=>{localStorage.dat_name=me();render()};$('team').oninput=()=>localStorage.dat_team=$('team').value.trim();
+$('cw').value=P.w||'';$('goal').value=D.goal;$('sdate').value=D.start;$('slen').value=D.days;$('reward').value=D.reward;
+$('cw1').value=cfg.w||'';$('cr1').value=cfg.r||'';chips();prev();render();calc();status();if(cfg.w)cfgSave();flush();pull();setInterval(pull,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush();pull()}});showFun(D.entries.filter(e=>e.name===me()).reduce((s,e)=>s+kcal(e),0),false);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script></body></html>
